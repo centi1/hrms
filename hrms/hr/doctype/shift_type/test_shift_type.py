@@ -390,6 +390,9 @@ class TestShiftType(HRMSTestSuite):
 			("10:30", "18:40"): set(),
 			("19:00", "19:00"): set(),
 			("09:00", None): {"morning"},
+			# a day's only punch, made after the shift end, is the check-out (not a late check-in)
+			("20:05", None): {"end"},
+			("18:40", None): set(),
 		}
 		for (first, last), expected in cases.items():
 			hit = shift_type.get_punch_windows_hit(log, at(first), at(last) if last else None)

@@ -379,9 +379,13 @@ class ShiftType(Document):
 		"""Which of the shift's punch windows the day's first (in_time) and last (out_time) punches
 		fall in: "morning", "mid_day", "end". A punch outside every window does not count, so a
 		morning check-in plus an evening punch before the shift end is a single valid punch (one
-		window), not two."""
+		window), not two. A day's only punch arrives as in_time whatever its log type says (alternating
+		entries make the first punch of a day an IN): made at or after the shift end it is the
+		check-out, so it counts for the "end" window."""
 		morning_until = datetime.combine(log.shift_start.date(), get_time(self.morning_check_in_until))
 		full_day_out = log.shift_end - timedelta(minutes=cint(self.early_exit_grace_period))
+		if in_time and not out_time and in_time >= full_day_out:
+			in_time, out_time = None, in_time
 		hit = set()
 		if in_time and in_time <= morning_until:
 			hit.add("morning")

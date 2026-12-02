@@ -634,6 +634,16 @@ class TestAttendanceRequest(HRMSTestSuite):
 			options(other), (True, "", [("Morning punch", "Present"), ("Lunch-time punch", "Half Day")])
 		)
 
+		# the same when that only punch is logged as IN (devices alternate IN/OUT, so a day's single
+		# punch is an IN even at 18:35): it is still the check-out at the shift end
+		lone = make_employee("test_missed_punch_lone_in@example.com", company="_Test Company")
+		make_shift_assignment(shift.name, lone, date)
+		make_checkin(lone, datetime.combine(date, get_time("18:35:00")), log_type="IN")
+		mark_attendance(lone, date, "Absent", shift=shift.name)
+		self.assertEqual(
+			options(lone), (True, "", [("Morning punch", "Present"), ("Lunch-time punch", "Half Day")])
+		)
+
 		# no punch at all is not a missed punch
 		nobody = make_employee("test_missed_punch_none@example.com", company="_Test Company")
 		make_shift_assignment(shift.name, nobody, date)
