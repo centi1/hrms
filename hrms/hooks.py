@@ -196,6 +196,8 @@ doc_events = {
 		"on_trash": "hrms.utils.holiday_list.invalidate_cache",
 	},
 	"Timesheet": {"validate": "hrms.hr.utils.validate_active_employee"},
+	# employee sends their ID on WhatsApp -> one-time password link (hrms/api/wa_login.py)
+	"WA Message": {"on_submit": "hrms.api.wa_login.on_wa_message"},
 	"Payment Entry": {
 		"on_submit": "hrms.hr.doctype.expense_claim.expense_claim.update_payment_for_expense_claim",
 		"on_cancel": "hrms.hr.doctype.expense_claim.expense_claim.update_payment_for_expense_claim",
